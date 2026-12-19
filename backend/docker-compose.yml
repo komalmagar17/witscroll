@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: .
+    container_name: witscroll-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "4000:4000"
+    volumes:
+      - witscroll_data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  # Optional 100% local open-source LLM (uncomment to run without any API keys)
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: witscroll-ollama
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ollama_models:/root/.ollama
+
+volumes:
+  witscroll_data:
+  # ollama_models:

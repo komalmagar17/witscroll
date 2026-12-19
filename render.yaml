@@ -1,0 +1,58 @@
+# Render Blueprint for WitScroll Backend (Docker)
+# Connect this GitHub repo in Render -> New -> Blueprint.
+#
+# IMPORTANT: On Render Free tier, filesystem storage is ephemeral across restarts.
+# For persistent SQLite storage on Render, upgrade to Starter + attach a 1 GB Disk
+# mounted at /app/data (or deploy with Fly.io using backend/fly.toml, or a VPS with Docker).
+
+services:
+  - type: web
+    name: witscroll-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "4000"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: DB_PATH
+        value: /app/data/witscroll.db
+      - key: UPLOAD_TEMP_DIR
+        value: /app/data/tmp
+      - key: ALLOWED_ORIGINS
+        value: https://witscroll.vercel.app
+      - key: GUEST_FREE_CHATS
+        value: "1"
+      - key: GUEST_CHATS_PER_IP_PER_DAY
+        value: "3"
+      # Strong secrets auto-generated safely by Render (never committed to git!)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: IP_HASH_PEPPER
+        generateValue: true
+      # Must be a 64-char hex key (32 bytes): run `node backend/scripts/generate-secrets.js`
+      - key: MASTER_ENCRYPTION_KEY
+        sync: false
+      # Add at least one free-tier AI provider key (comma-separated for multiple keys!)
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: GROQ_API_KEYS
+        sync: false
+      - key: OPENROUTER_API_KEYS
+        sync: false
+      - key: MISTRAL_API_KEYS
+        sync: false

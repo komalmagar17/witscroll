@@ -1,0 +1,50 @@
+# Fly.io deployment config for WitScroll Backend
+# Includes persistent volume at /app/data for SQLite WAL + FTS5.
+#
+# Quick deploy:
+#   cd backend
+#   fly launch --no-deploy --copy-config
+#   fly volumes create witscroll_data --size 1 --region sin
+#   node scripts/generate-secrets.js   # then set via: fly secrets set KEY=VAL ...
+#   fly deploy
+
+app = "witscroll-api"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  HOST = "0.0.0.0"
+  PORT = "4000"
+  DB_PATH = "/app/data/witscroll.db"
+  UPLOAD_TEMP_DIR = "/app/data/tmp"
+  TRUST_PROXY = "1"
+  COOKIE_SECURE = "true"
+  COOKIE_SAMESITE = "lax"
+  ALLOWED_ORIGINS = "https://witscroll.vercel.app"
+  GUEST_FREE_CHATS = "1"
+  GUEST_CHATS_PER_IP_PER_DAY = "3"
+
+[mounts]
+  source = "witscroll_data"
+  destination = "/app/data"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/v1/health"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -1,0 +1,42 @@
+{
+  "name": "witscroll-backend",
+  "version": "1.0.0",
+  "description": "WitScroll secure open-source backend: upload PDFs/PPTX/DOCX and learn with a funny, multilingual multi-AI tutor.",
+  "main": "src/server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js",
+    "security:audit": "npm audit --audit-level=moderate",
+    "secrets:generate": "node scripts/generate-secrets.js",
+    "admin:create": "node scripts/create-admin.js",
+    "db:backup": "node scripts/backup-db.js"
+  },
+  "keywords": [
+    "witscroll",
+    "pdf-chat",
+    "ai-tutor",
+    "multi-agent",
+    "security",
+    "open-source"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "argon2": "^0.45.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "jszip": "^3.10.2",
+    "multer": "^2.5.0",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
+  }
+}

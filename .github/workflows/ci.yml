@@ -1,0 +1,69 @@
+name: WitScroll CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-hygiene:
+    name: Secret Hygiene Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure no .env or DB files are committed
+        run: |
+          BAD=$(git ls-files | grep -E '(^|/)\.env($|\.)|\.db($|-wal|-shm)' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$BAD" ]; then
+            echo "ERROR: Forbidden sensitive or database files tracked in git:"
+            echo "$BAD"
+            exit 1
+          fi
+          echo "OK: No .env or SQLite DB files tracked."
+
+  backend:
+    name: Backend Tests & Security Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --audit-level=high
+
+  frontend:
+    name: Frontend Lint & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/ChatWithPDF
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/ChatWithPDF/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  docker-build:
+    name: Verify Backend Docker Build
+    runs-on: ubuntu-latest
+    needs: backend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production Docker image
+        run: docker build -t witscroll-backend:ci ./backend

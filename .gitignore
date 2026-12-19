@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+*/node_modules/
+*/*/node_modules/
+
+# Environment & Secrets (NEVER commit real secrets!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database & Uploads
+data/
+**/data/
+*.db
+*.db-shm
+*.db-wal
+backups/
+
+# Build outputs
+dist/
+dist-ssr/
+coverage/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/
+.idea/

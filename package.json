@@ -1,0 +1,18 @@
+{
+  "name": "witscroll",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WitScroll — upload PDFs/PPTX/DOCX and learn with a funny, multilingual multi-AI tutor.",
+  "type": "module",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "start:backend": "npm --prefix backend start",
+    "test:backend": "npm --prefix backend test",
+    "audit:backend": "npm --prefix backend run security:audit",
+    "secrets:generate": "npm --prefix backend run secrets:generate",
+    "dev:frontend": "npm --prefix frontend/ChatWithPDF run dev",
+    "build:frontend": "npm --prefix frontend/ChatWithPDF run build",
+    "lint:frontend": "npm --prefix frontend/ChatWithPDF run lint"
+  },
+  "license": "MIT"
+}
